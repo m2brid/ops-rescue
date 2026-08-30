@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# 运行时
+*.log
+logs/
+.env
+.idea/
+.vscode/
+.DS_Store
+
+# 数据库 / 临时
+*.pid
+*.sock
+
+# 构建产物 / 临时文件
+pylibs/
+isoboot/
+tmp/
+*.png
+serial-*
+scripts/replace-ip.py
+deploy/oemdrv.img

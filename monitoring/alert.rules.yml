@@ -1,0 +1,71 @@
+# OpsWatch 告警规则
+# 用途：把"异常"变成"告警"，在用户感知前发现问题（防复发核心）
+
+groups:
+  - name: host
+    rules:
+      # 主机失联
+      - alert: HostDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "主机 {{ $labels.instance }} 失联"
+          description: "exporter 目标 1 分钟无响应，疑似宕机或网络中断"
+
+      # CPU 持续高位
+      - alert: HighCPU
+        expr: 100 - (avg by(instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "主机 {{ $labels.instance }} CPU 持续 > 90%"
+
+      # 内存使用率过高
+      - alert: HighMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "主机 {{ $labels.instance }} 内存使用率 > 90%"
+
+      # 磁盘使用率过高（INC-005 预防）
+      - alert: DiskFull
+        expr: 100 - (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 > 85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "主机 {{ $labels.instance }} 磁盘 {{ $labels.mountpoint }} 使用率 > 85%"
+
+      # inode 使用率过高（INC-006 预防）
+      - alert: InodeFull
+        expr: 100 - (node_filesystem_files_free / node_filesystem_files) * 100 > 85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "主机 {{ $labels.instance }} inode 使用率 > 85%"
+
+  - name: mysql
+    rules:
+      # 慢查询突增（INC-009 预防）
+      - alert: SlowQuerySurge
+        expr: increase(mysql_global_status_slow_queries[5m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MySQL 慢查询 5 分钟内增加 {{ $value }} 条"
+
+      # 连接数逼近上限（INC-010 预防）
+      - alert: ConnectionHigh
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MySQL 连接数超过上限的 80%"

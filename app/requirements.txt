@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+gunicorn
+prometheus-client
+psutil
+requests
+
+# 生产持久化（启用 MySQL 时取消注释）
+# sqlalchemy
+# pymysql
+# redis

@@ -1,0 +1,27 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# 告警规则文件
+rule_files:
+  - alert.rules.yml
+
+scrape_configs:
+  # 主机系统指标（node_exporter 默认端口 9100）
+  - job_name: 'node'
+    static_configs:
+      - targets:
+          - '192.168.88.11:9100'
+          - '192.168.88.12:9100'
+
+  # MySQL 指标（mysqld_exporter 默认端口 9104）
+  - job_name: 'mysql'
+    static_configs:
+      - targets:
+          - '192.168.88.12:9104'
+
+  # OpsWatch 平台自身指标（/metrics 由 prometheus_client 暴露）
+  - job_name: 'opswatch'
+    static_configs:
+      - targets:
+          - '192.168.88.11:8000'
